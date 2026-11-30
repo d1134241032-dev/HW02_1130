@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDGs 性別平權-情境題</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Microsoft JhengHei","PingFang TC",sans-serif}
+#game{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(#7ec8f2 0%,#cdeeff 38%,#a8de7a 38%,#6cbf4c 100%)}
+.scene{position:absolute;pointer-events:none;user-select:none}
+#park{left:0;top:7vh;width:100%;height:45vh}
+#boy{left:3%;bottom:2vh;height:min(26vh,200px)}
+#girl{right:3%;bottom:2vh;height:min(26vh,200px)}
+.deco{animation:sway 4s ease-in-out infinite}
+header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;z-index:5;pointer-events:none}
+.pill{background:#fff;border:3px solid #4a90d9;border-radius:14px;padding:6px 16px;font-weight:bold;color:#2a6db0;font-size:clamp(16px,2.4vw,26px);box-shadow:0 3px 8px #0003}
+.flower{position:absolute;cursor:pointer;width:clamp(60px,9vw,100px);animation:sway 2.5s ease-in-out infinite;transform-origin:bottom;filter:drop-shadow(0 3px 3px #0004)}
+.flower:hover{transform:scale(1.15)}
+.flower.pop{animation:pop .4s forwards}
+@keyframes sway{50%{transform:rotate(6deg)}}@keyframes pop{to{transform:scale(1.6);opacity:0}}
+.overlay{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.overlay.show{display:flex}
+.card{background:#fff;border:4px solid #4a90d9;border-radius:20px;padding:22px 26px;max-width:640px;width:100%;box-shadow:0 8px 30px #0006;text-align:center;max-height:96vh;overflow:auto}
+.card h2{margin:0 0 10px;color:#2a6db0}
+.card ul{text-align:left;list-style:none;padding:0;line-height:1.8;font-size:clamp(14px,1.9vw,17px)}
+.btn{background:#4a90d9;color:#fff;border:0;border-radius:12px;padding:12px 32px;font-size:20px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin-top:10px}
+.btn:hover{background:#2a6db0}
+.items{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:60px;margin:8px 0}
+.item{background:#fff8d6;border:2px solid #e0b400;border-radius:10px;padding:10px 12px;cursor:grab;font-size:16px;max-width:260px;user-select:none}
+.item.sel{outline:3px solid #4a90d9}
+.boxes{display:flex;gap:12px}
+.box{flex:1;min-height:130px;border:3px dashed #888;border-radius:14px;padding:8px;font-weight:bold}
+.box.eq{background:#e6f7e9;border-color:#2e9e46;color:#237a36}.box.ineq{background:#fde8e8;border-color:#d33;color:#b32222}
+.box .item{display:block;margin:6px auto;font-weight:normal}
+.box.over{filter:brightness(.92)}
+#fb{min-height:26px;font-weight:bold;margin-top:8px}
+.big{font-size:clamp(34px,7vw,64px);font-weight:bold;margin:6px 0}
+.cert{display:inline-block;background:#fff;border:3px solid #4a90d9;border-radius:14px;padding:8px 22px;font-weight:bold;color:#2a6db0;font-size:clamp(18px,2.6vw,28px);text-decoration:none;box-shadow:0 3px 8px #0003}
+#music{position:absolute;bottom:12px;right:12px;z-index:6;border:0;border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer;background:#fff;box-shadow:0 2px 6px #0004}
+</style>
+</head>
+<body>
+<div id="game"><svg id="park" class="scene" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax meet">
+ <path d="M0 330C120 280 220 300 330 320L0 340z" fill="#8ccf63"/>
+ <polygon points="430,400 470,300 530,300 570,400" fill="#f2c14e"/>
+ <path d="M440 400L500 170" stroke="#d9482b" stroke-width="12"/><path d="M560 400L500 170" stroke="#d9482b" stroke-width="12"/>
+ <circle cx="500" cy="170" r="150" fill="none" stroke="#d9482b" stroke-width="8"/><line x1="500" y1="170" x2="650" y2="170" stroke="#d9482b" stroke-width="4"/><rect x="638" y="160" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="630" y2="245" stroke="#d9482b" stroke-width="4"/><rect x="618" y="235" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="575" y2="300" stroke="#d9482b" stroke-width="4"/><rect x="563" y="290" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="500" y2="320" stroke="#d9482b" stroke-width="4"/><rect x="488" y="310" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="425" y2="300" stroke="#d9482b" stroke-width="4"/><rect x="413" y="290" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="370" y2="245" stroke="#d9482b" stroke-width="4"/><rect x="358" y="235" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="350" y2="170" stroke="#d9482b" stroke-width="4"/><rect x="338" y="160" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="370" y2="95" stroke="#d9482b" stroke-width="4"/><rect x="358" y="85" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="425" y2="40" stroke="#d9482b" stroke-width="4"/><rect x="413" y="30" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="500" y2="20" stroke="#d9482b" stroke-width="4"/><rect x="488" y="10" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="575" y2="40" stroke="#d9482b" stroke-width="4"/><rect x="563" y="30" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/><line x1="500" y1="170" x2="630" y2="95" stroke="#d9482b" stroke-width="4"/><rect x="618" y="85" width="24" height="22" rx="5" fill="#2bb8ad" stroke="#176e68" stroke-width="2"/>
+ <circle cx="500" cy="170" r="14" fill="#f5b82e" stroke="#a36a00" stroke-width="3"/>
+ <g><rect x="120" y="270" width="150" height="60" fill="#fff3cf" stroke="#a36a00" stroke-width="3"/><polygon points="100,270 195,200 290,270" fill="#e12b2b" stroke="#8a1010" stroke-width="3"/><circle cx="195" cy="192" r="8" fill="#f5b82e"/><rect x="140" y="285" width="110" height="10" fill="#f58b57"/><g fill="#a07cc8"><circle cx="150" cy="310" r="9"/><circle cx="195" cy="310" r="9"/><circle cx="240" cy="310" r="9"/></g></g>
+ <g><polygon points="700,330 790,210 880,330" fill="#f58b57" stroke="#8a3a10" stroke-width="3"/><polygon points="760,330 790,260 820,330" fill="#7a2f10"/><polygon points="790,210 790,180 815,190 790,198" fill="#e12b2b"/><polygon points="610,330 665,250 720,330" fill="#f5b82e" stroke="#a36a00" stroke-width="3"/></g>
+ <g><polygon points="900,330 930,270 960,330" fill="#5fb8e6" stroke="#176e9a" stroke-width="3"/></g>
+</svg>
+ <img class="scene deco" src="balloons.png" style="left:6%;top:9vh;width:min(12vw,110px)" alt="">
+ <img class="scene deco" src="balloons.png" style="right:6%;top:12vh;width:min(10vw,90px);transform:scaleX(-1)" alt="">
+ <img id="boy" class="scene" src="boy.png" alt="男孩"><img id="girl" class="scene" src="girl.png" alt="女孩">
+ <header><div class="pill">SDGs 性別平權-情境題</div><div class="pill">答對：<span id="score">0</span> 題</div></header>
+ <button id="music" title="音樂開關">🔊</button>
+</div>
+
+<div class="overlay show" id="intro"><div class="card">
+ <h2>🌸 遊戲說明</h2>
+ <ul>
+  <li>☆請點選畫面中的花朵，每組花朵會搭配 1 個題組。</li>
+  <li>☆每個題組都有 2 個觀念，請將行為或語句拖進「性別平等 / 不平等」兩邊的框中。</li>
+  <li>☆結局會依答對題數給予不同等級的結果，例如：再加油、進步中、平權達人。</li>
+  <li>☆全部做答結束，會得到對應的挑戰級別。</li>
+  <li>☛如果等級是「再加油」、「進步中」，會出現「再次挑戰」按鈕，請重新挑戰。</li>
+  <li>☛如果等級是平權達人(答對 8 題以上)，會出現「下載學習證書」按鈕，可以製作個人的過關證書喔！</li>
+  <li>☆挑戰結果對應的級別：0-3 題為「再加油」、4-7 題為「進步中」、8-10 題為「平權達人」。</li>
+ </ul>
+ <button class="btn" id="start">開始遊戲</button>
+</div></div>
+
+<div class="overlay" id="qbox"><div class="card">
+ <h2>請將下列觀念分類（可拖曳，或點選後再點框）</h2>
+ <div class="items" id="pool"></div>
+ <div class="boxes"><div class="box eq" data-k="eq">✅ 性別平等</div><div class="box ineq" data-k="ineq">❌ 性別不平等</div></div>
+ <div id="fb"></div>
+</div></div>
+
+<div class="overlay" id="end"><div class="card">
+ <div>你答對了 <b id="sc"></b> / 10 題</div><div class="big" id="lv"></div><div id="eb"></div>
+</div></div>
+
+<script>
+const G=[
+[{t:"女生比較適合當護理師，男生適合當工程師",k:"ineq"},{t:"不論性別，都能依興趣選擇職業",k:"eq"}],
+[{t:"男生不可以哭，哭就是不勇敢",k:"ineq"},{t:"家事應由家人共同分擔",k:"eq"}],
+[{t:"同工同酬，不因性別而有薪資差異",k:"eq"},{t:"女生當主管一定比較情緒化",k:"ineq"}],
+[{t:"男生可以參加烹飪社，女生可以參加機械社",k:"eq"},{t:"女生不用唸太多書，嫁得好就好",k:"ineq"}],
+[{t:"尊重不同性別、性傾向的同學",k:"eq"},{t:"取笑男生娘娘腔、女生男人婆",k:"ineq"}]
+];
+const $=id=>document.getElementById(id);
+let score=0,done=0,cur=null,sel=null,musicOn=true;
+function startMusic(){
+ const ac=new (window.AudioContext||window.webkitAudioContext)();
+ const n=[392,440,523.3,587.3,523.3,440,392,329.6,349.2,440,523.3,440];let i=0;
+ setInterval(()=>{if(!musicOn)return;const o=ac.createOscillator(),g=ac.createGain();
+  o.type="triangle";o.frequency.value=n[i++%n.length];g.gain.setValueAtTime(.06,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.5)},380);
+}
+$("music").onclick=()=>{musicOn=!musicOn;$("music").textContent=musicOn?"🔊":"🔇"};
+const fc=[["#ff8a3d","#ffb35c"],["#ff6f91","#ffa6c0"],["#ffcc33","#fff09a"]];
+function flower(c){return `<svg viewBox="0 0 100 130" width="100%"><path d="M50 60v60" stroke="#3a8a3a" stroke-width="6"/><path d="M50 100c-20-4-28-14-28-14 18-2 26 6 28 14zM50 108c18-4 26-12 26-12-16-2-24 4-26 12z" fill="#4fb04f" stroke="#2a6a2a" stroke-width="2"/>${[0,72,144,216,288].map(a=>`<ellipse cx="50" cy="26" rx="14" ry="20" fill="${c[0]}" stroke="#7a3510" stroke-width="2.5" transform="rotate(${a} 50 50)"/>`).join("")}<circle cx="50" cy="50" r="13" fill="#ffd23a" stroke="#7a3510" stroke-width="2.5"/></svg>`}
+function place(){
+ const W=innerWidth,H=innerHeight,fw=Math.min(Math.max(60,W*.09),100),top=H*.55,areaH=H*.45-fw*1.4-10;
+ const cw=W/5,order=G.map((_,i)=>i).sort(()=>Math.random()-.5);
+ order.forEach((gi,k)=>{
+  const f=document.createElement("div");f.className="flower";
+  f.style.left=(W*.14+k*(W*.72/5)+Math.random()*Math.max(4,W*.72/5-fw))+"px";
+  f.style.top=(top+Math.random()*Math.max(4,areaH))+"px";
+  f.style.animationDelay=(-Math.random()*2)+"s";
+  f.innerHTML=flower(fc[k%3]);f.onclick=()=>open(gi,f);$("game").appendChild(f);
+ });
+}
+function mk(it,idx){const d=document.createElement("div");d.className="item";d.textContent=it.t;d.draggable=true;d.dataset.k=it.k;d.id="it"+idx;
+ d.ondragstart=e=>e.dataTransfer.setData("text",d.id);
+ d.onclick=e=>{e.stopPropagation();if(d.parentNode.classList.contains("box")&&locked)return;
+  document.querySelectorAll(".item.sel").forEach(x=>x.classList.remove("sel"));sel=d;d.classList.add("sel")};
+ return d}
+let locked=false;
+function open(gi,f){
+ if(cur)return;cur={gi,f};locked=false;sel=null;$("fb").textContent="";
+ document.querySelectorAll(".box .item").forEach(x=>x.remove());
+ $("pool").innerHTML="";G[gi].slice().sort(()=>Math.random()-.5).forEach((it,i)=>$("pool").appendChild(mk(it,i)));
+ $("qbox").classList.add("show");
+}
+document.querySelectorAll(".box").forEach(b=>{
+ b.ondragover=e=>{e.preventDefault();b.classList.add("over")};
+ b.ondragleave=()=>b.classList.remove("over");
+ b.ondrop=e=>{e.preventDefault();b.classList.remove("over");drop(b,$(e.dataTransfer.getData("text")))};
+ b.onclick=()=>{if(sel)drop(b,sel)};
+});
+function drop(b,d){
+ if(locked||!d)return;b.appendChild(d);d.classList.remove("sel");sel=null;
+ if($("pool").children.length===0)judge();
+}
+function judge(){
+ locked=true;let ok=0;
+ document.querySelectorAll(".box .item").forEach(d=>{const r=d.parentNode.dataset.k===d.dataset.k;if(r)ok++;
+  d.style.background=r?"#b8f0c0":"#ffc9c9";d.style.borderColor=r?"#2e9e46":"#d33"});
+ score+=ok;done++;$("score").textContent=score;
+ $("fb").textContent=ok===2?"🎉 兩題都答對了！":ok===1?"答對 1 題，再接再厲！":"可惜，兩題都答錯了";
+ const f=cur.f;
+ setTimeout(()=>{$("qbox").classList.remove("show");f.classList.add("pop");setTimeout(()=>f.remove(),400);cur=null;if(done>=G.length)finish()},1600);
+}
+function finish(){
+ const lv=score>=8?"平權達人":score>=4?"進步中":"再加油";
+ $("sc").textContent=score;$("lv").textContent=(score>=8?"🏆 ":score>=4?"🌱 ":"💪 ")+lv;
+ try{localStorage.setItem("sdgScore",score);localStorage.setItem("sdgLevel",lv)}catch(e){}
+ $("eb").innerHTML=score>=8?'<a class="cert" href="certificate.html">📜 下載學習證書</a>':'<button class="btn" onclick="location.reload()">再次挑戰</button>';
+ $("end").classList.add("show");
+}
+$("start").onclick=()=>{$("intro").classList.remove("show");startMusic();place()};
+</script>
+</body>
+</html>

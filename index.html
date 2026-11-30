@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDGs 性別平權</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Microsoft JhengHei","PingFang TC",sans-serif}
+#game{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(#7ec8f2 0%,#cdeeff 40%,#a8de7a 40%,#6cbf4c 100%)}
+.scene{position:absolute;pointer-events:none;user-select:none}
+#village{left:50%;bottom:2vh;width:min(60vw,62vh);transform:translateX(-50%);filter:drop-shadow(0 8px 6px #0003)}
+#boy{left:6%;bottom:4vh;height:min(30vh,230px)}
+#girl{right:6%;bottom:4vh;height:min(30vh,230px)}
+.deco{opacity:.9;animation:bob 4s ease-in-out infinite}
+.hill{position:absolute;left:-10%;right:-10%;top:34%;height:14vh;background:#8ccf63;border-radius:50% 50% 0 0}
+header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;z-index:5;pointer-events:none}
+.pill{background:#fff;border:3px solid #4a90d9;border-radius:14px;padding:6px 16px;font-weight:bold;color:#2a6db0;font-size:clamp(16px,2.4vw,26px);box-shadow:0 3px 8px #0003}
+.cloud{position:absolute;width:140px;height:44px;background:#fff;border-radius:44px;opacity:.85;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:60px;height:60px;top:-28px;left:22px}.cloud::after{width:44px;height:44px;top:-18px;left:70px}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+.balloon{position:absolute;cursor:pointer;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 4px 4px #0004);transition:transform .2s}
+.balloon:hover{transform:scale(1.12)}
+.balloon span{position:absolute;top:22%;left:0;right:0;text-align:center;color:#fff;font-weight:bold;font-size:18px;text-shadow:0 1px 2px #000}
+.balloon.pop{animation:pop .4s forwards}
+@keyframes bob{50%{margin-top:-12px}}
+@keyframes pop{to{transform:scale(1.6);opacity:0}}
+.overlay{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.overlay.show{display:flex}
+.card{background:#fff;border:4px solid #4a90d9;border-radius:20px;padding:24px 28px;max-width:560px;width:100%;box-shadow:0 8px 30px #0006;text-align:center}
+.card h2{margin:0 0 12px;color:#2a6db0}
+.card ul{text-align:left;list-style:none;padding:0;line-height:1.9;font-size:clamp(15px,2vw,18px)}
+.btn{background:#4a90d9;color:#fff;border:0;border-radius:12px;padding:12px 32px;font-size:20px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin-top:10px}
+.btn:hover{background:#2a6db0}
+.opt{display:block;width:100%;margin:8px 0;padding:12px;border:2px solid #9bc3ec;border-radius:10px;background:#f4f9ff;font-size:17px;cursor:pointer;text-align:left}
+.opt:hover:not(:disabled){background:#dcecff}
+.opt.ok{background:#b8f0c0;border-color:#2e9e46}.opt.no{background:#ffc9c9;border-color:#d33}
+#q{font-size:20px;font-weight:bold;text-align:left;margin-bottom:8px}
+#fb{min-height:24px;font-weight:bold}
+#music{position:absolute;bottom:12px;right:12px;z-index:6;border:0;border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer;background:#fff;box-shadow:0 2px 6px #0004}
+</style>
+</head>
+<body>
+<div id="game">
+ <div class="cloud" style="top:12%;animation-duration:70s"></div>
+ <div class="cloud" style="top:24%;animation-duration:100s;animation-delay:-40s"></div>
+ <div class="hill"></div>
+ <img class="scene deco" src="balloons.png" style="left:1%;top:44%;width:min(11vw,100px);animation-delay:-1s" alt="">
+ <img class="scene deco" src="balloons.png" style="right:1%;top:42%;width:min(12vw,110px);transform:scaleX(-1);animation-delay:-2.5s" alt="">
+ <img class="scene deco" src="balloons.png" style="left:30%;top:48%;width:min(7vw,60px);animation-delay:-3s" alt="">
+ <img class="scene deco" src="balloons.png" style="right:28%;top:50%;width:min(6vw,56px);animation-delay:-.5s" alt="">
+ <img class="scene deco" src="balloons.png" style="left:18%;top:52%;width:min(6vw,56px);transform:scaleX(-1);animation-delay:-2s" alt="">
+ <img id="village" class="scene" src="village.png" alt="村莊">
+ <img id="boy" class="scene" src="boy.png" alt="男孩">
+ <img id="girl" class="scene" src="girl.png" alt="女孩">
+ <header><div class="pill">SDGs 性別平權</div><div class="pill">答對：<span id="score">0</span> 題</div></header>
+ <button id="music" title="音樂開關">🔊</button>
+</div>
+
+<div class="overlay show" id="intro"><div class="card">
+ <h2>🎈 遊戲說明</h2>
+ <ul>
+  <li>☆請點選畫面中的熱汽球，每個熱汽球搭配 1 題單選題。</li>
+  <li>☆答題後，不論對、錯，答過題的熱汽球都會消失。</li>
+  <li>☆答對的題數如果小於 8 題，就出現重新挑戰的訊息與按鈕，請重新挑戰。</li>
+  <li>☆答對 8 題(含)以上，可以進入下一個關卡。</li>
+  <li>☆全部的關卡完成，可以製作個人的過關證書喔！</li>
+ </ul>
+ <button class="btn" id="start">開始遊戲</button>
+</div></div>
+
+<div class="overlay" id="qbox"><div class="card">
+ <div id="q"></div><div id="opts"></div><div id="fb"></div>
+</div></div>
+
+<div class="overlay" id="end"><div class="card"><h2 id="et"></h2><p id="em" style="font-size:18px"></p><div id="eb"></div></div></div>
+
+<script>
+const Q=[
+{q:"SDGs 的第 5 項目標是什麼？",o:["優質教育","性別平權","減少不平等"],a:1},
+{q:"下列哪一句話最符合性別平等的觀念？",o:["男生適合理工，女生適合文科","每個人都能依興趣與能力發展","男生一定要比女生堅強"],a:1},
+{q:"同學說「男生哭很丟臉」，你應該怎麼回應？",o:["附和他","情緒是每個人都有的，不分性別","不理他"],a:1},
+{q:"家中的家事應該如何分配？",o:["全部由女性負責","全部由男性負責","家人共同分擔"],a:2},
+{q:"「同工同酬」指的是什麼？",o:["做相同的工作，應得到相同的報酬，不因性別而異","男生薪水比較高","女生薪水比較高"],a:0},
+{q:"看到同學被嘲笑「娘娘腔」，最適合的做法是？",o:["跟著笑","勸阻並關心被嘲笑的同學","假裝沒看到"],a:1},
+{q:"關於職業選擇，下列何者正確？",o:["護理師只能是女生","工程師只能是男生","任何性別都能從事各種職業"],a:2},
+{q:"「性別刻板印象」是指？",o:["對某性別固定且片面的想法","對性別的尊重","性別的生理差異"],a:0},
+{q:"下列何者是尊重他人的表現？",o:["拿別人的身材開玩笑","未經同意碰觸他人","尊重他人的身體自主權"],a:2},
+{q:"要實現性別平權，我們可以怎麼做？",o:["只要求自己的性別被尊重","從日常言行開始，尊重每個人","等別人先改變"],a:1}
+];
+const $=id=>document.getElementById(id);
+let score=0,done=0,cur=null,ac,musicOn=true,timer;
+// 背景音樂（WebAudio 自動產生，無需音檔）
+function startMusic(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ const n=[261.6,329.6,392,440,392,329.6,293.7,349.2,440,523.3,440,349.2];let i=0;
+ timer=setInterval(()=>{if(!musicOn)return;const o=ac.createOscillator(),g=ac.createGain();
+  o.type="triangle";o.frequency.value=n[i++%n.length];g.gain.setValueAtTime(.06,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.5)},400);
+}
+$("music").onclick=()=>{musicOn=!musicOn;$("music").textContent=musicOn?"🔊":"🔇"};
+// 熱汽球圖示（SVG，若有 hut.png 可自行替換）
+const colors=[["#d90f63","#ff5aa0"],["#f26b7f","#ffa3ad"],["#2bb8ad","#7fe3d8"],["#f5b82e","#ffe07a"],["#e12b2b","#ff7a6a"],["#f58b57","#ffc09a"],["#5fb8e6","#b6e6fa"],["#a07cc8","#d5bdee"],["#ff6fb5","#ffb3d9"],["#4fb08a","#9be0c0"]];
+function svg(c,id){return `<svg viewBox="0 0 80 125" width="100%"><defs><radialGradient id="g${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></radialGradient></defs><path d="M40 92c-2 10 4 14 0 20s-6 8-1 12" fill="none" stroke="#999" stroke-width="1.5"/><path d="M40 2C16 2 4 24 8 46c4 22 20 40 32 44 12-4 28-22 32-44C76 24 64 2 40 2z" fill="url(#g${id})"/><path d="M34 90l6 8 6-8z" fill="${c[0]}"/><ellipse cx="24" cy="26" rx="6" ry="12" fill="#fff" opacity=".6" transform="rotate(20 24 26)"/><circle cx="21" cy="46" r="2.5" fill="#fff" opacity=".6"/></svg>`}
+function place(){
+ const g=$("game"),W=innerWidth,H=innerHeight,top=70,areaH=H*.5-top;
+ const cols=5,rows=2,cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([r,c]);
+ cells.sort(()=>Math.random()-.5);
+ const order=Q.map((_,i)=>i).sort(()=>Math.random()-.5);
+ order.forEach((qi,k)=>{
+  const sc=[1,1.2,1.5][Math.floor(Math.random()*3)],w=Math.min(W/cols*.5,62)*sc;
+  const [r,c]=cells[k],cw=W/cols,ch=areaH/rows;
+  const x=c*cw+Math.random()*Math.max(4,cw-w),y=top+r*ch+Math.random()*Math.max(4,ch-w*1.5);
+  const b=document.createElement("div");b.className="balloon";
+  b.style.cssText=`left:${x}px;top:${y}px;width:${w}px;animation-delay:${-Math.random()*3}s`;
+  b.innerHTML=svg(colors[k%10],k)+`<span>${k+1}</span>`;
+  b.onclick=()=>ask(qi,b);g.appendChild(b);
+ });
+}
+function ask(i,b){
+ if(cur)return;cur={i,b};const q=Q[i];
+ $("q").textContent=q.q;$("fb").textContent="";$("opts").innerHTML="";
+ q.o.forEach((t,j)=>{const x=document.createElement("button");x.className="opt";x.textContent=String.fromCharCode(65+j)+". "+t;
+  x.onclick=()=>pick(j);$("opts").appendChild(x)});
+ $("qbox").classList.add("show");
+}
+function pick(j){
+ const q=Q[cur.i],bs=[...$("opts").children];bs.forEach(x=>x.disabled=true);
+ bs[q.a].classList.add("ok");const right=j===q.a;
+ if(!right)bs[j].classList.add("no");
+ $("fb").textContent=right?"✅ 答對了！":"❌ 答錯了，正確答案是 "+String.fromCharCode(65+q.a);
+ if(right){score++;$("score").textContent=score}
+ done++;const b=cur.b;
+ setTimeout(()=>{$("qbox").classList.remove("show");b.classList.add("pop");setTimeout(()=>b.remove(),400);cur=null;check()},1300);
+}
+function check(){
+ if(score>=8){finish(true)}else if(done>=Q.length){finish(false)}
+}
+function finish(pass){
+ $("et").textContent=pass?"🎉 恭喜過關！":"💪 再接再厲！";
+ $("em").textContent=pass?`你答對了 ${score} 題，可以前往下一關囉！`:`你答對了 ${score} 題，需要答對 8 題才能過關，請重新挑戰。`;
+ $("eb").innerHTML=pass?'<a class="btn" href="level2.html">下一關</a>':'<button class="btn" onclick="location.reload()">重新挑戰</button>';
+ $("end").classList.add("show");
+}
+$("start").onclick=()=>{$("intro").classList.remove("show");startMusic();place()};
+</script>
+</body>
+</html>
