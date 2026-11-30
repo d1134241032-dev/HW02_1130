@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今天追什麼劇？｜日式簡約追劇指南</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts：Noto Serif TC (日系明體質感) 與 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#F7F5F0',      // 和紙米白底色
+            kinari: '#EFECE4',     // 生成色卡片底
+            sumi: '#2B2B2B',       // 炭墨主文字
+            hai: '#6E6B64',        // 灰褐次要文字
+            borderLight: '#DFDBD2',// 細緻框線
+            matcha: '#5A6E58',     // 抹茶綠點綴
+            terracotta: '#B85D43', // 陶土紅強調色
+            ochre: '#C59B5F'       // 黃土金星等色
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 日式簡約細節與平滑過渡 */
+    body {
+      background-color: #F7F5F0;
+      color: #2B2B2B;
+      background-image: radial-gradient(#E5E1D8 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+    }
+
+    /* 分頁淡入動畫 */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 導覽列底線指示器 */
+    .nav-btn {
+      position: relative;
+      transition: color 0.3s ease;
+    }
+    .nav-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      width: 0;
+      height: 1.5px;
+      background-color: #B85D43;
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+    .nav-btn.active {
+      color: #2B2B2B;
+      font-weight: 500;
+    }
+    .nav-btn.active::after {
+      width: 100%;
+    }
+
+    /* 轉盤指針微震動效果 */
+    .wheel-pointer {
+      filter: drop-shadow(0 3px 4px rgba(43, 43, 43, 0.18));
+    }
+
+    /* Netflix 卡片懸停質感 */
+    .drama-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .drama-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 28px -10px rgba(43, 43, 43, 0.14);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F5F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D0CBC0;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-sumi">
+
+  <!-- 頂部極簡導覽列 -->
+  <header class="sticky top-0 z-30 bg-washi/90 backdrop-blur-md border-b border-borderLight">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      <!-- 網站標題 Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('wheel')">
+        <span class="w-8 h-8 rounded-full border border-sumi/30 flex items-center justify-center font-serif text-sm tracking-widest bg-kinari text-terracotta">
+          劇
+        </span>
+        <div>
+          <h1 class="font-serif text-lg sm:text-xl tracking-wider text-sumi font-bold">今天追什麼劇？</h1>
+          <p class="text-[11px] text-hai tracking-widest hidden sm:block">DRAMA SELECTOR & JOURNAL</p>
+        </div>
+      </div>
+
+      <!-- 4個主要選單分頁 -->
+      <nav class="flex items-center gap-3 sm:gap-7 text-xs sm:text-sm text-hai">
+        <button onclick="switchTab('wheel')" id="nav-wheel" class="nav-btn active py-2 px-1 tracking-wider">
+          01. 轉盤抽劇
+        </button>
+        <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn py-2 px-1 tracking-wider">
+          02. 精選片單
+        </button>
+        <button onclick="switchTab('reviews')" id="nav-reviews" class="nav-btn py-2 px-1 tracking-wider">
+          03. 觀後心得
+        </button>
+        <button onclick="switchTab('about')" id="nav-about" class="nav-btn py-2 px-1 tracking-wider">
+          04. 關於本站
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 全域輕提示 Toast (取代 alert) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-sumi text-washi px-5 py-3 rounded-xl shadow-lg text-sm tracking-wide flex items-center gap-2.5 border border-white/10">
+      <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+      <span id="toast-message">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- 主要內容區塊 -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==========================================
+         分頁 1：轉盤抽劇 (Spin Wheel)
+    =========================================== -->
+    <section id="tab-wheel" class="tab-panel active">
+      <div class="text-center max-w-xl mx-auto mb-8 sm:mb-10">
+        <span class="inline-block text-xs tracking-[0.25em] text-terracotta uppercase mb-2">Daily Random Pick</span>
+        <h2 class="font-serif text-2xl sm:text-3xl text-sumi font-bold tracking-wide mb-3">今晚，交給命運決定吧</h2>
+        <p class="text-sm text-hai leading-relaxed">
+          打開串流平台卻陷入選擇障礙？按下轉盤中央按鈕，為今晚的療癒時光抽一部好劇。你也可以在右側自由增減想抽的劇名。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- 左側：轉盤主體 -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center bg-white/70 border border-borderLight rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div class="relative w-full max-w-[340px] sm:max-w-[380px] aspect-square flex items-center justify-center">
+            <!-- 頂部指針 -->
+            <div class="wheel-pointer absolute -top-3 z-20 flex flex-col items-center">
+              <div class="w-4 h-4 rounded-full bg-sumi border-2 border-washi"></div>
+              <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[18px] border-t-terracotta -mt-1"></div>
+            </div>
+
+            <!-- HTML5 畫布轉盤 -->
+            <canvas id="wheelCanvas" class="w-full h-full rounded-full"></canvas>
+
+            <!-- 中央開始抽籤按鈕 -->
+            <button id="spinBtn" onclick="spinWheel()" class="absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-sumi text-washi hover:bg-terracotta active:scale-95 transition-all duration-300 shadow-md border-4 border-washi flex flex-col items-center justify-center cursor-pointer group">
+              <span class="font-serif text-sm sm:text-base font-bold tracking-widest group-hover:scale-105 transition-transform">抽劇</span>
+              <span class="text-[10px] text-washi/70 tracking-widest mt-0.5">SPIN</span>
+            </button>
+          </div>
+
+          <!-- 抽籤結果顯示框 -->
+          <div id="wheelResultBox" class="mt-6 w-full max-w-sm text-center bg-kinari/90 border border-borderLight rounded-xl p-4 transition-all">
+            <p class="text-xs text-hai tracking-widest mb-1">今日推薦片單</p>
+            <p id="wheelResultText" class="font-serif text-xl sm:text-2xl font-bold text-sumi tracking-wide">
+              點擊中央「抽劇」開始
+            </p>
+          </div>
+        </div>
+
+        <!-- 右側：自訂轉盤選項清單 -->
+        <div class="lg:col-span-5 bg-white/70 border border-borderLight rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-borderLight pb-3 mb-4">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-sumi">轉盤候選名單</h3>
+              <p class="text-xs text-hai mt-0.5">可自由新增或移除劇名（至少保留 2 部）</p>
+            </div>
+            <button onclick="resetWheelItems()" class="text-xs text-hai hover:text-terracotta underline underline-offset-4 transition-colors">
+              恢復預設
+            </button>
+          </div>
+
+          <!-- 新增輸入表單 -->
+          <form onsubmit="addWheelItem(event)" class="flex gap-2 mb-4">
+            <input 
+              type="text" 
+              id="newDramaInput" 
+              placeholder="輸入想看的劇名..." 
+              maxlength="18"
+              class="flex-1 bg-washi border border-borderLight rounded-xl px-3.5 py-2.5 text-sm text-sumi placeholder:text-hai/60 focus:outline-none focus:border-matcha transition-colors"
+            />
+            <button type="submit" class="bg-matcha hover:bg-matcha/90 text-white px-4 py-2.5 rounded-xl text-sm tracking-wider transition-colors shrink-0">
+              ＋ 加入
+            </button>
+          </form>
+
+          <!-- 候選劇名標籤雲 -->
+          <div id="wheelItemList" class="flex flex-wrap gap-2 max-h-[260px] overflow-y-auto pr-1">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁 2：精選片單 (韓劇 2 部 + 日劇 2 部，仿 Netflix 詳情)
+    =========================================== -->
+    <section id="tab-catalog" class="tab-panel">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-borderLight pb-5 mb-8 gap-4">
+        <div>
+          <span class="inline-block text-xs tracking-[0.25em] text-matcha uppercase mb-1.5">Curated Collection</span>
+          <h2 class="font-serif text-2xl sm:text-3xl text-sumi font-bold tracking-wide">本季精選追劇片單</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-hai">
+          點擊任意海報卡片，可展開完整劇情簡介與演員陣容（僅供片單瀏覽，無提供影片串流播放）。
+        </p>
+      </div>
+
+      <!-- 韓劇精選區塊 (2部) -->
+      <div class="mb-12">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="w-1.5 h-5 bg-terracotta rounded-full"></span>
+          <h3 class="font-serif text-xl font-bold text-sumi tracking-wider">韓劇精選｜K-DRAMA</h3>
+        </div>
+        <div id="kdramaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          <!-- 由 JS 渲染 2 部韓劇 -->
+        </div>
+      </div>
+
+      <!-- 日劇精選區塊 (2部) -->
+      <div>
+        <div class="flex items-center gap-3 mb-5">
+          <span class="w-1.5 h-5 bg-matcha rounded-full"></span>
+          <h3 class="font-serif text-xl font-bold text-sumi tracking-wider">日劇精選｜J-DRAMA</h3>
+        </div>
+        <div id="jdramaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          <!-- 由 JS 渲染 2 部日劇 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁 3：觀後心得 (Watch Reviews Journal)
+    =========================================== -->
+    <section id="tab-reviews" class="tab-panel">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <span class="inline-block text-xs tracking-[0.25em] text-terracotta uppercase mb-2">Viewing Notes</span>
+        <h2 class="font-serif text-2xl sm:text-3xl text-sumi font-bold tracking-wide mb-3">追劇筆記與觀後心得</h2>
+        <p class="text-sm text-hai">
+          記錄下讓你深夜落淚、會心一笑或熱血沸騰的瞬間，留下屬於你的無雷短評。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- 左側：撰寫心得表單 -->
+        <div class="lg:col-span-5 bg-white/80 border border-borderLight rounded-2xl p-6 shadow-sm">
+          <h3 class="font-serif text-lg font-bold text-sumi border-b border-borderLight pb-3 mb-5">撰寫新筆記</h3>
+          
+          <form onsubmit="submitReview(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs text-hai tracking-wider mb-1.5">劇名</label>
+              <input 
+                type="text" 
+                id="reviewTitle" 
+                required 
+                placeholder="例如：重啟人生、淚之女王..."
+                class="w-full bg-washi border border-borderLight rounded-xl px-3.5 py-2.5 text-sm text-sumi focus:outline-none focus:border-matcha"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-hai tracking-wider mb-1.5">你的暱稱</label>
+                <input 
+                  type="text" 
+                  id="reviewAuthor" 
+                  placeholder="匿名劇迷"
+                  class="w-full bg-washi border border-borderLight rounded-xl px-3.5 py-2.5 text-sm text-sumi focus:outline-none focus:border-matcha"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-hai tracking-wider mb-1.5">推薦星等</label>
+                <select id="reviewRating" class="w-full bg-washi border border-borderLight rounded-xl px-3 py-2.5 text-sm text-sumi focus:outline-none focus:border-matcha">
+                  <option value="5">★★★★★ (5.0 必看神作)</option>
+                  <option value="4">★★★★☆ (4.0 非常推薦)</option>
+                  <option value="3">★★★☆☆ (3.0 輕鬆下飯)</option>
+                  <option value="2">★★☆☆☆ (2.0 略顯平淡)</option>
+                  <option value="1">★☆☆☆☆ (1.0 不合胃口)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-hai tracking-wider mb-1.5">觀後短評</label>
+              <textarea 
+                id="reviewContent" 
+                rows="4" 
+                required 
+                placeholder="寫下這部劇最觸動你的地方吧..."
+                class="w-full bg-washi border border-borderLight rounded-xl px-3.5 py-2.5 text-sm text-sumi focus:outline-none focus:border-matcha resize-none"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-sumi hover:bg-terracotta text-washi py-3 rounded-xl text-sm tracking-widest transition-colors font-medium">
+              發布心得筆記
+            </button>
+          </form>
+        </div>
+
+        <!-- 右側：心得卡片列表 -->
+        <div class="lg:col-span-7 space-y-4" id="reviewListContainer">
+          <!-- 由 JS 渲染心得列表 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁 4：關於本站 (About & Suggestion)
+    =========================================== -->
+    <section id="tab-about" class="tab-panel">
+      <div class="max-w-3xl mx-auto">
+        <div class="bg-white/80 border border-borderLight rounded-2xl p-6 sm:p-10 shadow-sm mb-8">
+          <span class="inline-block text-xs tracking-[0.25em] text-matcha uppercase mb-2">About This Project</span>
+          <h2 class="font-serif text-2xl sm:text-3xl text-sumi font-bold tracking-wide mb-6">關於「今天追什麼劇？」</h2>
+          
+          <div class="space-y-4 text-sm sm:text-base text-sumi/90 leading-relaxed">
+            <p>
+              這個網頁的靈感來自日常最真實的煩惱——<strong>「忙碌了一整天，打開串流平台卻花了半小時還在滑片單，最後什麼都沒看就去睡覺了。」</strong>
+            </p>
+            <p>
+              在視覺設計上，我們捨棄了傳統影音平台黑壓壓的資訊轟炸，改以<strong>日式無印風（和紙米白、炭墨文字與大量留白）</strong>打造，希望讓挑選戲劇的過程也能像翻閱一本生活風格雜誌般放鬆療癒。
+            </p>
+          </div>
+
+          <!-- 網站功能導覽小卡 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 pt-8 border-t border-borderLight">
+            <div class="bg-kinari/70 p-4 rounded-xl border border-borderLight/60">
+              <p class="font-serif font-bold text-terracotta mb-1">01. 轉盤決策</p>
+              <p class="text-xs text-hai leading-relaxed">結合 HTML5 Canvas 物理減速動畫，幫你果斷選出今晚片單。</p>
+            </div>
+            <div class="bg-kinari/70 p-4 rounded-xl border border-borderLight/60">
+              <p class="font-serif font-bold text-matcha mb-1">02. 精選圖鑑</p>
+              <p class="text-xs text-hai leading-relaxed">精挑韓劇與日劇代表作，提供無干擾的純文字劇情與卡司介紹。</p>
+            </div>
+            <div class="bg-kinari/70 p-4 rounded-xl border border-borderLight/60">
+              <p class="font-serif font-bold text-sumi mb-1">03. 觀劇手札</p>
+              <p class="text-xs text-hai leading-relaxed">支援本地儲存（LocalStorage），隨時記下你的追劇足跡。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動留言 / 片單許願池 -->
+        <div class="bg-kinari/80 border border-borderLight rounded-2xl p-6 sm:p-8">
+          <h3 class="font-serif text-xl font-bold text-sumi mb-2">片單許願池與回饋</h3>
+          <p class="text-xs sm:text-sm text-hai mb-5">有私藏的冷門神劇想推薦給站長嗎？歡迎留言告訴我們（送出後也會自動幫你加入第一頁的轉盤名單喔！）。</p>
+          
+          <form onsubmit="submitWish(event)" class="flex flex-col sm:flex-row gap-3">
+            <input 
+              type="text" 
+              id="wishDramaInput" 
+              required 
+              placeholder="輸入你想推薦的劇名或給網站的建議..."
+              class="flex-1 bg-washi border border-borderLight rounded-xl px-4 py-3 text-sm text-sumi focus:outline-none focus:border-terracotta"
+            />
+            <button type="submit" class="bg-terracotta hover:bg-terracotta/90 text-white px-6 py-3 rounded-xl text-sm tracking-wider transition-colors shrink-0">
+              送出推薦
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-borderLight py-6 text-center text-xs text-hai tracking-wider">
+    <p>© 2026 今天追什麼劇？｜HTML / Tailwind CSS / JavaScript 互動網頁作品</p>
+  </footer>
+
+  <!-- ==========================================
+       Netflix 風格戲劇詳情彈窗 (Modal - 無播放功能)
+  =========================================== -->
+  <div id="dramaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sumi/60 backdrop-blur-sm transition-opacity">
+    <div class="bg-washi border border-borderLight rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl transform transition-all animate-[fadeIn_0.25s_ease-out]">
+      <!-- 頂部視覺橫幅 (SVG 藝術封面 + 關閉按鈕) -->
+      <div id="modalBanner" class="relative h-56 sm:h-64 w-full flex items-end p-6 sm:p-8 overflow-hidden">
+        <!-- 動態插入背景藝術 -->
+        <div id="modalArtBg" class="absolute inset-0"></div>
+        <!-- 漸層遮罩確保文字清晰 -->
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-[#1C1B1A]/50 to-transparent"></div>
+        
+        <!-- 右上角關閉按鈕 -->
+        <button onclick="closeDramaModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-sumi/60 text-washi hover:bg-terracotta flex items-center justify-center transition-colors">
+          ✕
+        </button>
+
+        <!-- 劇名與基本標籤 -->
+        <div class="relative z-10 text-washi w-full">
+          <div class="flex items-center gap-2 text-xs mb-2">
+            <span id="modalCategoryBadge" class="px-2.5 py-0.5 rounded bg-terracotta text-white font-medium tracking-wider">韓劇</span>
+            <span id="modalMatch" class="text-emerald-300 font-medium">98% 契合度</span>
+            <span id="modalYear" class="text-washi/80">2024</span>
+            <span id="modalEpisodes" class="border border-washi/40 px-1.5 py-0.2 rounded text-[11px]">全 16 集</span>
+          </div>
+          <h3 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-bold tracking-wide">劇名標題</h3>
+          <p id="modalSubtitle" class="text-xs sm:text-sm text-washi/75 mt-1 tracking-wider">English Title</p>
+        </div>
+      </div>
+
+      <!-- 彈窗下半部詳細資訊 -->
+      <div class="p-6 sm:p-8 space-y-5">
+        <!-- 仿 Netflix 操作按鈕列（明確標示不可播放影片） -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button disabled class="flex-1 sm:flex-none bg-sumi/15 text-hai border border-borderLight px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 cursor-not-allowed">
+            <span>▶</span>
+            <span>僅供片單預覽（無影片播放功能）</span>
+          </button>
+          <button id="modalAddToWheelBtn" onclick="addCurrentModalDramaToWheel()" class="flex-1 sm:flex-none bg-matcha hover:bg-matcha/90 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            ＋ 加入轉盤抽籤
+          </button>
+        </div>
+
+        <!-- 劇情簡介 -->
+        <div>
+          <h4 class="text-xs font-bold text-hai tracking-widest uppercase mb-1.5">劇情簡介</h4>
+          <p id="modalSynopsis" class="text-sm text-sumi leading-relaxed">
+            劇情介紹文字...
+          </p>
+        </div>
+
+        <!-- 演員與風格標籤 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-borderLight text-xs sm:text-sm">
+          <div>
+            <span class="text-hai block text-xs mb-1">主演陣容</span>
+            <span id="modalCast" class="text-sumi font-medium">演員 A、演員 B</span>
+          </div>
+          <div>
+            <span class="text-hai block text-xs mb-1">氛圍關鍵字</span>
+            <span id="modalTags" class="text-terracotta font-medium">浪漫、治癒、反轉</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       JavaScript 核心邏輯
+  =========================================== -->
+  <script>
+    // ------------------------------------------
+    // 1. 全域狀態與資料定義
+    // ------------------------------------------
+    const DEFAULT_WHEEL_ITEMS = [
+      "淚之女王",
+      "黑暗榮耀",
+      "First Love 初戀",
+      "重啟人生",
+      "鬼怪",
+      "異能 Moving",
+      "勿說是推理",
+      "我的出走日記"
+    ];
+
+    // 莫蘭迪 / 日式傳統色票（用於轉盤扇形）
+    const WHEEL_COLORS = [
+      "#E6DFD3", // 亞麻白
+      "#D8E0D5", // 淡抹茶
+      "#EAD7CE", // 淺陶土
+      "#DCE2E6", // 霧灰藍
+      "#ECE4D0", // 暖米黃
+      "#DFD8E3"  // 淡藤紫
+    ];
+
+    let wheelItems = JSON.parse(localStorage.getItem('dramaWheelItems')) || [...DEFAULT_WHEEL_ITEMS];
+    let currentRotation = 0; // 轉盤目前角度 (radians)
+    let isSpinning = false;
+    let currentModalDramaTitle = "";
+
+    // 精選片單資料庫（韓劇 2 部 + 日劇 2 部）
+    const DRAMAS_DATA = [
+      {
+        id: "k1",
+        category: "kdrama",
+        categoryLabel: "韓劇",
+        title: "淚之女王",
+        enTitle: "Queen of Tears",
+        year: "2024",
+        episodes: "全 16 集",
+        match: "99% 契合度",
+        cast: "金秀賢、金智媛、朴成焄、郭東延",
+        tags: "先婚後愛、財閥浪漫、笑中帶淚",
+        synopsis: "百貨女王洪海仁與超市王子白賢宇結婚三年後面臨婚姻危機，卻在一場突如其來的命運轉折中，重新找回彼此心動與守護對方的勇氣。畫面唯美如畫，情感張力十足。",
+        themeGradient: "linear-gradient(135deg, #4A3B3C 0%, #8E5B56 55%, #D4A39A 100%)",
+        accentSymbol: "❀"
+      },
+      {
+        id: "k2",
+        category: "kdrama",
+        categoryLabel: "韓劇",
+        title: "黑暗榮耀",
+        enTitle: "The Glory",
+        year: "2022",
+        episodes: "全 16 集",
+        match: "97% 契合度",
+        cast: "宋慧喬、李到晛、林智妍、廉惠蘭",
+        tags: "痛快復仇、懸疑心理、緊湊無冷場",
+        synopsis: "高中時期遭受殘酷校園暴力的文同珢，賭上整個人生，耗時十餘年精心策劃了一場如圍棋般步步為營的復仇計畫，讓加害者親手毀掉自己最珍視的一切。",
+        themeGradient: "linear-gradient(135deg, #232528 0%, #3E434C 60%, #68707D 100%)",
+        accentSymbol: "♟"
+      },
+      {
+        id: "j1",
+        category: "jdrama",
+        categoryLabel: "日劇",
+        title: "First Love 初戀",
+        enTitle: "First Love",
+        year: "2022",
+        episodes: "全 9 集",
+        match: "98% 契合度",
+        cast: "滿島光、佐藤健、八木莉可子、木戶大聖",
+        tags: "純愛經典、北海道雪景、宇多田光金曲",
+        synopsis: "靈感源自宇多田光的兩首經典名曲，橫跨二十餘年的時光交錯。在北海道純白雪景與標誌性的藍色濾鏡下，講述一對少年少女在命運捉弄下失散又重逢的深刻初戀。",
+        themeGradient: "linear-gradient(135deg, #273B4A 0%, #4A6B82 55%, #8FB1C7 100%)",
+        accentSymbol: "❄"
+      },
+      {
+        id: "j2",
+        category: "jdrama",
+        categoryLabel: "日劇",
+        title: "重啟人生",
+        enTitle: "Brush Up Life",
+        year: "2023",
+        episodes: "全 10 集",
+        match: "99% 契合度",
+        cast: "安藤櫻、夏帆、木南晴夏、松坂桃李",
+        tags: "奇幻日常、神級劇本、閨蜜友情",
+        synopsis: "33歲的平凡公務員近藤麻美某天意外離世，為了下輩子能繼續投胎當人，她決定重新再活一次自己的人生！笨蛋節奏編劇神作，充滿日系瑣碎日常的幽默與溫柔。",
+        themeGradient: "linear-gradient(135deg, #3D4A3E 0%, #637A65 55%, #A3B8A4 100%)",
+        accentSymbol: "↻"
+      }
+    ];
+
+    // 預設觀後心得資料
+    const DEFAULT_REVIEWS = [
+      {
+        id: 1,
+        title: "重啟人生",
+        author: "林小滿",
+        rating: 5,
+        date: "2026-11-18",
+        content: "完全沒有狗血套路，就是幾個好朋友在家庭餐廳聊八卦的日常，卻讓人看到最後一集哭成淚人。這才是真正的神劇！"
+      },
+      {
+        id: 2,
+        title: "First Love 初戀",
+        author: "Kenji",
+        rating: 5,
+        date: "2026-11-24",
+        content: "當宇多田光的前奏一響起，眼淚直接掉下來。滿島光的演技太有感染力了，推薦冬天配著熱茶一口氣追完。"
+      }
+    ];
+
+    let reviewsList = JSON.parse(localStorage.getItem('dramaReviews')) || [...DEFAULT_REVIEWS];
+
+    // ------------------------------------------
+    // 2. 頁面初始化與分頁切換
+    // ------------------------------------------
+    window.onload = function () {
+      renderWheelItems();
+      drawWheel();
+      renderCatalog();
+      renderReviews();
+
+      // 監聽視窗縮放以重繪高清 Canvas 轉盤
+      window.addEventListener('resize', drawWheel);
+    };
+
+    function switchTab(tabName) {
+      // 隱藏所有分頁
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      // 重置導覽按鈕狀態
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      // 顯示目標分頁
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      document.getElementById(`nav-${tabName}`).classList.add('active');
+
+      // 若切回轉盤頁，確保畫布尺寸正確
+      if (tabName === 'wheel') {
+        drawWheel();
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // ------------------------------------------
+    // 3. 分頁一：HTML5 Canvas 轉盤邏輯
+    // ------------------------------------------
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // 取得容器實際寬度並支援 Retina 高解析度
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const size = rect.width || 340;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+
+      const centerX = size / 2;
+      const centerY = size / 2;
+      const radius = size / 2 - 6;
+      const total = wheelItems.length;
+      const arc = (2 * Math.PI) / total;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // 繪製外圈細框
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius + 3, 0, 2 * Math.PI);
+      ctx.fillStyle = '#DFDBD2';
+      ctx.fill();
+
+      for (let i = 0; i < total; i++) {
+        const angle = currentRotation + i * arc;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, angle, angle + arc);
+        ctx.closePath();
+
+        // 循環使用日式柔和色票
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+
+        // 扇形分隔線
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#F7F5F0';
+        ctx.stroke();
+
+        // 繪製劇名文字
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#2B2B2B';
+        ctx.font = `500 ${size < 320 ? '12px' : '14px'} "Noto Sans TC", sans-serif`;
+
+        // 文字過長截斷處理
+        let text = wheelItems[i];
+        if (text.length > 8) text = text.slice(0, 7) + '…';
+        ctx.fillText(text, radius - 22, 5);
+        ctx.restore();
+      }
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      if (wheelItems.length < 2) {
+        showToast('轉盤至少需要 2 部劇才能抽籤喔！');
+        return;
+      }
+
+      isSpinning = true;
+      const resultTextEl = document.getElementById('wheelResultText');
+      resultTextEl.textContent = "命運轉動中⋯";
+      resultTextEl.classList.remove('text-terracotta');
+
+      // 隨機旋轉圈數 (6 ~ 10 圈) + 隨機角度
+      const extraSpins = (6 + Math.random() * 4) * 2 * Math.PI;
+      const randomOffset = Math.random() * 2 * Math.PI;
+      const targetRotation = currentRotation + extraSpins + randomOffset;
+      const startRotation = currentRotation;
+      const duration = 3800; // 3.8 秒平滑減速
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Cubic Out 緩動函數（模擬真實物理摩擦力減速）
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+
+        currentRotation = startRotation + (targetRotation - startRotation) * easeOut;
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          currentRotation = currentRotation % (2 * Math.PI);
+          determineWinner();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function determineWinner() {
+      const total = wheelItems.length;
+      const arc = (2 * Math.PI) / total;
+      // 指針位於正上方 (1.5 * Math.PI 或 -0.5 * Math.PI)
+      const pointerAngle = (1.5 * Math.PI - currentRotation + 2 * Math.PI) % (2 * Math.PI);
+      const winningIndex = Math.floor(pointerAngle / arc) % total;
+      const winner = wheelItems[winningIndex];
+
+      const resultTextEl = document.getElementById('wheelResultText');
+      resultTextEl.textContent = `《 ${winner} 》`;
+      resultTextEl.classList.add('text-terracotta');
+      showToast(`今晚就決定追《${winner}》吧！`);
+    }
+
+    function renderWheelItems() {
+      const container = document.getElementById('wheelItemList');
+      container.innerHTML = wheelItems.map((item, idx) => `
+        <span class="inline-flex items-center gap-1.5 bg-kinari border border-borderLight px-3 py-1.5 rounded-full text-xs sm:text-sm text-sumi">
+          <span>${item}</span>
+          <button onclick="removeWheelItem(${idx})" class="text-hai hover:text-terracotta ml-1 font-bold" title="移除">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addWheelItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('newDramaInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (wheelItems.includes(val)) {
+        showToast('這部劇已經在名單中囉！');
+        return;
+      }
+      wheelItems.push(val);
+      localStorage.setItem('dramaWheelItems', JSON.stringify(wheelItems));
+      input.value = '';
+      renderWheelItems();
+      drawWheel();
+      showToast(`已將《${val}》加入轉盤`);
+    }
+
+    function removeWheelItem(index) {
+      if (wheelItems.length <= 2) {
+        showToast('至少需要保留 2 個選項喔！');
+        return;
+      }
+      const removed = wheelItems.splice(index, 1)[0];
+      localStorage.setItem('dramaWheelItems', JSON.stringify(wheelItems));
+      renderWheelItems();
+      drawWheel();
+      showToast(`已移除《${removed}》`);
+    }
+
+    function resetWheelItems() {
+      wheelItems = [...DEFAULT_WHEEL_ITEMS];
+      localStorage.setItem('dramaWheelItems', JSON.stringify(wheelItems));
+      renderWheelItems();
+      drawWheel();
+      showToast('已恢復預設推薦片單');
+    }
+
+    // ------------------------------------------
+    // 4. 分頁二：Netflix 風格精選片單與詳情彈窗
+    // ------------------------------------------
+    function renderCatalog() {
+      const kGrid = document.getElementById('kdramaGrid');
+      const jGrid = document.getElementById('jdramaGrid');
+
+      const createCardHTML = (drama) => `
+        <article onclick="openDramaModal('${drama.id}')" class="drama-card group cursor-pointer bg-white/80 border border-borderLight rounded-2xl overflow-hidden flex flex-col">
+          <!-- 模擬 Netflix 16:9 橫式劇照海報 -->
+          <div class="relative h-48 sm:h-56 w-full overflow-hidden flex flex-col justify-between p-5" style="background: ${drama.themeGradient};">
+            <!-- 日系雜誌感裝飾符號 -->
+            <span class="self-end text-white/25 font-serif text-5xl select-none group-hover:scale-110 transition-transform duration-500">
+              ${drama.accentSymbol}
+            </span>
+            
+            <div class="relative z-10 text-white">
+              <div class="flex items-center gap-2 text-[11px] mb-1.5 opacity-90">
+                <span class="bg-black/30 backdrop-blur-sm px-2 py-0.5 rounded">${drama.year}</span>
+                <span>${drama.episodes}</span>
+              </div>
+              <h4 class="font-serif text-2xl font-bold tracking-wide drop-shadow-sm">${drama.title}</h4>
+              <p class="text-xs text-white/80 tracking-widest uppercase mt-0.5">${drama.enTitle}</p>
+            </div>
+          </div>
+
+          <!-- 卡片下方資訊摘要 -->
+          <div class="p-5 flex-grow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2.5">
+                <span class="text-matcha font-bold">${drama.match}</span>
+                <span class="text-hai">${drama.tags}</span>
+              </div>
+              <p class="text-sm text-sumi/85 line-clamp-2 leading-relaxed">
+                ${drama.synopsis}
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-borderLight/70 flex items-center justify-between text-xs text-terracotta font-medium">
+              <span>點擊查看劇情與卡司詳情</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </div>
+        </article>
+      `;
+
+      kGrid.innerHTML = DRAMAS_DATA.filter(d => d.category === 'kdrama').map(createCardHTML).join('');
+      jGrid.innerHTML = DRAMAS_DATA.filter(d => d.category === 'jdrama').map(createCardHTML).join('');
+    }
+
+    function openDramaModal(dramaId) {
+      const drama = DRAMAS_DATA.find(d => d.id === dramaId);
+      if (!drama) return;
+
+      currentModalDramaTitle = drama.title;
+
+      document.getElementById('modalArtBg').style.background = drama.themeGradient;
+      document.getElementById('modalCategoryBadge').textContent = drama.categoryLabel;
+      document.getElementById('modalMatch').textContent = drama.match;
+      document.getElementById('modalYear').textContent = drama.year;
+      document.getElementById('modalEpisodes').textContent = drama.episodes;
+      document.getElementById('modalTitle').textContent = drama.title;
+      document.getElementById('modalSubtitle').textContent = drama.enTitle;
+      document.getElementById('modalSynopsis').textContent = drama.synopsis;
+      document.getElementById('modalCast').textContent = drama.cast;
+      document.getElementById('modalTags').textContent = drama.tags;
+
+      const modal = document.getElementById('dramaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDramaModal() {
+      const modal = document.getElementById('dramaModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 點擊彈窗背景遮罩關閉
+    document.getElementById('dramaModal').addEventListener('click', function (e) {
+      if (e.target === this) {
+        closeDramaModal();
+      }
+    });
+
+    function addCurrentModalDramaToWheel() {
+      if (!currentModalDramaTitle) return;
+      if (wheelItems.includes(currentModalDramaTitle)) {
+        showToast(`《${currentModalDramaTitle}》已經在轉盤名單裡囉！`);
+        return;
+      }
+      wheelItems.push(currentModalDramaTitle);
+      localStorage.setItem('dramaWheelItems', JSON.stringify(wheelItems));
+      renderWheelItems();
+      drawWheel();
+      showToast(`已將《${currentModalDramaTitle}》加入轉盤！`);
+    }
+
+    // ------------------------------------------
+    // 5. 分頁三：觀後心得牆
+    // ------------------------------------------
+    function renderReviews() {
+      const container = document.getElementById('reviewListContainer');
+      if (reviewsList.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-hai text-sm bg-white/50 rounded-2xl border border-borderLight">目前還沒有心得筆記，快來寫下第一篇吧！</div>`;
+        return;
+      }
+
+      container.innerHTML = reviewsList.map(item => {
+        const stars = '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating);
+        return `
+          <div class="bg-white/80 border border-borderLight rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="font-serif text-lg font-bold text-sumi">《${escapeHTML(item.title)}》</span>
+                <span class="text-ochre text-sm tracking-widest">${stars}</span>
+              </div>
+              <span class="text-xs text-hai">${item.date}</span>
+            </div>
+            <p class="text-sm text-sumi/90 leading-relaxed mb-4 whitespace-pre-line">${escapeHTML(item.content)}</p>
+            <div class="flex items-center justify-between text-xs text-hai pt-3 border-t border-borderLight/60">
+              <span>撰寫人：${escapeHTML(item.author || '匿名劇迷')}</span>
+              <span class="text-matcha">#追劇手札</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const title = document.getElementById('reviewTitle').value.trim();
+      const author = document.getElementById('reviewAuthor').value.trim() || '匿名劇迷';
+      const rating = parseInt(document.getElementById('reviewRating').value, 10);
+      const content = document.getElementById('reviewContent').value.trim();
+
+      if (!title || !content) return;
+
+      const today = new Date().toISOString().split('T')[0];
+      const newReview = {
+        id: Date.now(),
+        title,
+        author,
+        rating,
+        date: today,
+        content
+      };
+
+      reviewsList.unshift(newReview);
+      localStorage.setItem('dramaReviews', JSON.stringify(reviewsList));
+
+      // 清空表單
+      document.getElementById('reviewTitle').value = '';
+      document.getElementById('reviewContent').value = '';
+
+      renderReviews();
+      showToast('心得筆記已成功發布！');
+    }
+
+    // ------------------------------------------
+    // 6. 分頁四：片單許願池
+    // ------------------------------------------
+    function submitWish(e) {
+      e.preventDefault();
+      const input = document.getElementById('wishDramaInput');
+      const val = input.value.trim();
+      if (!val) return;
+
+      // 自動順便幫使用者加進轉盤裡
+      if (!wheelItems.includes(val) && val.length <= 18) {
+        wheelItems.push(val);
+        localStorage.setItem('dramaWheelItems', JSON.stringify(wheelItems));
+        renderWheelItems();
+        drawWheel();
+      }
+
+      input.value = '';
+      showToast(`感謝推薦！「${val}」已同步加入你的轉盤名單 ✨`);
+    }
+
+    // 簡易 XSS 防護
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag]));
+    }
+  </script>
+</body>
+</html>
